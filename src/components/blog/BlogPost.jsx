@@ -136,8 +136,6 @@ const useBrowserPrintMode = () => {
  * A single article: sticky table of contents, the rendered markdown, and a
  * button that exports the very same markup as a vector PDF.
  */
-const revealTarget = (id) => revealArticleTarget(id)
-
 const Article = ({ post, initialSection }) => {
   const articleRef = useRef(null)
   const isPrinting = useBrowserPrintMode()
@@ -153,7 +151,7 @@ const Article = ({ post, initialSection }) => {
 
   // A new article opens at the top, unless the link pointed at a section.
   useEffect(() => {
-    if (initialSection) revealTarget(initialSection)
+    if (initialSection) revealArticleTarget(initialSection)
     else window.scrollTo({ top: 0, behavior: 'auto' })
   }, [post.slug, initialSection])
 
@@ -166,7 +164,7 @@ const Article = ({ post, initialSection }) => {
     }
 
     history.replaceState(null, '', `${articleUrl}#${sectionId}`)
-    revealTarget(sectionId)
+    revealArticleTarget(sectionId)
   }, [post.slug])
 
   return (

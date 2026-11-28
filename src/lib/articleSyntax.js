@@ -335,7 +335,6 @@ const emit = (tokens, ctx, slug) => tokens.map((token) => {
     return fenceWrap('equation', JSON.stringify({
       id: token.id,
       n: token.n,
-      href: articleHref(slug, token.id),
       latex: token.latex,
       label: token.label,
     }))

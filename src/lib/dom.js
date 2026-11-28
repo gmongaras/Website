@@ -4,6 +4,9 @@ export const nextPaint = () => new Promise((resolve) => {
   requestAnimationFrame(() => requestAnimationFrame(resolve))
 })
 
+export const isPlainClick = (event) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+
 // Scrolls to the element a location hash points at. Hashes are user-supplied,
 // so anything that is not a usable selector is simply ignored.
 export const scrollToHash = (hash) => {

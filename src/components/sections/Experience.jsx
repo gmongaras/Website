@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { Briefcase } from 'lucide-react'
 import { experience } from '../../data'
 import { formatTotalExperience } from '../../lib/experience'
@@ -7,12 +6,12 @@ import ExpandableList from '../ui/ExpandableList'
 import LinkIcon from '../ui/LinkIcon'
 import SectionTitle from '../ui/SectionTitle'
 
-const Experience = () => {
-  const total = useMemo(() => formatTotalExperience(experience), [])
+const TOTAL_EXPERIENCE = formatTotalExperience(experience)
 
+const Experience = () => {
   return (
     <section id="experience" className="section py-14 sm:py-20 scroll-mt-20">
-      <SectionTitle icon={Briefcase} title={`Experience (${total} Total Professional Experience)`} />
+      <SectionTitle icon={Briefcase} title={`Experience (${TOTAL_EXPERIENCE} Total Professional Experience)`} />
       <ExpandableList className="space-y-4">
         {experience.map((job) => (
           <Card key={`${job.company}-${job.date}`} className="border-l-2 border-l-accent/70">

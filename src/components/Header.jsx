@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight, BookAudio, BookOpen, BookOpenText, ChevronDown, Cpu, FileText, House, Menu, X } from 'lucide-react'
 import { loadPost, posts } from '../blogs'
-import { nextPaint } from '../lib/dom'
+import { isPlainClick, nextPaint } from '../lib/dom'
 import { formatDate } from '../lib/formatDate'
 
 const NAV_ITEMS = [
@@ -86,6 +86,7 @@ const navigateTo = (href) => {
 }
 
 const closeMobileMenuAndNavigate = (event, href, onClose) => {
+  if (!isPlainClick(event)) return
   event.preventDefault()
   onClose()
   nextPaint().then(() => navigateTo(href))
@@ -95,7 +96,7 @@ const NavLink = ({ href, label, active = false }) => (
   <a
     href={href}
     aria-current={active ? 'page' : undefined}
-    onClick={(event) => { event.preventDefault(); navigateTo(href) }}
+    onClick={(event) => { if (!isPlainClick(event)) return; event.preventDefault(); navigateTo(href) }}
     className={NAV_LINK_CLASS(active)}
     style={{ textRendering: 'optimizeLegibility', ...(active ? ACTIVE_RING : null) }}
   >
@@ -114,7 +115,7 @@ const BlogsNavMenu = ({ label, active = false }) => {
       <a
         href="#blogs"
         aria-current={active ? 'page' : undefined}
-        onClick={(event) => { event.preventDefault(); navigateTo('#blogs') }}
+        onClick={(event) => { if (!isPlainClick(event)) return; event.preventDefault(); navigateTo('#blogs') }}
         className={`${NAV_LINK_CLASS(active)} inline-flex items-center gap-1`}
         style={{ textRendering: 'optimizeLegibility', ...(active ? ACTIVE_RING : null) }}
       >
@@ -135,7 +136,7 @@ const BlogsNavMenu = ({ label, active = false }) => {
               <a
                 key={post.slug}
                 href={`/blog/${post.slug}/`}
-                onClick={(event) => { event.preventDefault(); navigateTo(`/blog/${post.slug}/`) }}
+                onClick={(event) => { if (!isPlainClick(event)) return; event.preventDefault(); navigateTo(`/blog/${post.slug}/`) }}
                 onPointerEnter={() => { loadPost(post.slug).catch(() => {}) }}
                 onFocus={() => { loadPost(post.slug).catch(() => {}) }}
                 className="block px-3 py-2 rounded-md hover:bg-white/5 transition-colors text-sm"
@@ -295,7 +296,7 @@ const Header = () => {
         <div className="section relative py-4 flex items-center justify-between">
         <a
           href="/"
-          onClick={(event) => { event.preventDefault(); navigateTo('/') }}
+          onClick={(event) => { if (!isPlainClick(event)) return; event.preventDefault(); navigateTo('/') }}
           className="flex items-center gap-2 tracking-wide hover:opacity-90"
         >
           <img

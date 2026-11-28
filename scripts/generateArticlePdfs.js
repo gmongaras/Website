@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { posts } from '../src/blogs/index.js'
+import { launchBrowser } from './launchBrowser.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pdfDir = path.join(root, 'public', 'blogs', 'pdfs')
@@ -47,6 +47,7 @@ const pipelineHash = () => {
     'src/index.css',
     'src/blogImageDimensions.js',
     'src/App.jsx',
+    'scripts/launchBrowser.js',
     'scripts/generateArticlePdfs.js',
   ]
 
@@ -113,20 +114,6 @@ const readManifest = () => {
   } catch {
     return { pipeline: '', posts: {} }
   }
-}
-
-const launchBrowser = async () => {
-  const attempts = [{ channel: 'chrome' }, { channel: 'msedge' }, {}]
-
-  for (const options of attempts) {
-    try {
-      return await chromium.launch({ headless: true, ...options })
-    } catch {
-      // Try the next installed browser.
-    }
-  }
-
-  throw new Error('Could not launch Chromium. Install Chrome or run: npx playwright install chromium')
 }
 
 const compilePost = async (page, origin, post) => {

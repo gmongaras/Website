@@ -23,10 +23,11 @@ const waitForImages = (root, timeoutMs = 20000) => {
 
   if (!pending.length) return Promise.resolve()
 
+  let timeout
   return Promise.race([
     Promise.all(pending),
-    new Promise((resolve) => setTimeout(resolve, timeoutMs)),
-  ])
+    new Promise((resolve) => { timeout = setTimeout(resolve, timeoutMs) }),
+  ]).finally(() => clearTimeout(timeout))
 }
 
 // List markers are painted by the browser rather than being real nodes, so they
@@ -316,10 +317,16 @@ export const exportArticlePdf = async ({ article, fileName, onProgress, returnBy
 
     // Each operation belongs to the page its top edge falls on.
     const pageOf = (top) => {
-      for (let i = pageCount - 1; i >= 0; i -= 1) {
-        if (top >= breaks[i] - 0.5) return i
+      let low = 0
+      let high = pageCount - 1
+
+      while (low < high) {
+        const middle = Math.ceil((low + high) / 2)
+        if (top >= breaks[middle] - 0.5) low = middle
+        else high = middle - 1
       }
-      return 0
+
+      return low
     }
 
     const buckets = Array.from({ length: pageCount }, () => [])

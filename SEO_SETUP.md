@@ -26,9 +26,9 @@ The following SEO optimizations have been implemented:
 - ✅ Proper author and publisher information
 
 ### 4. Sitemap and Robots
-- ✅ Created `public/sitemap.xml` with all pages
-- ✅ Created `public/robots.txt` for search engine guidance
-- ✅ Added automated sitemap generation script
+- ✅ `public/sitemap.xml` lists the homepage and registered article URLs
+- ✅ `public/robots.txt` provides crawler guidance
+- ✅ The production prebuild regenerates the sitemap from `src/blogs/index.js`
 
 ## 🔧 Next Steps (Manual Setup Required)
 
@@ -62,14 +62,11 @@ decided by Google and are not guaranteed.
 - Use [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) to test Open Graph tags
 - Use [Twitter Card Validator](https://cards-dev.twitter.com/validator) to test Twitter Cards
 
-## 📊 Expected Results
+## Results
 
-After completing the setup, you should see:
-
-1. **Search Engine Indexing**: All pages indexed by Google within 1-2 weeks
-2. **Rich Previews**: Professional link previews when sharing on social media
-3. **Improved Rankings**: Better search rankings for relevant keywords
-4. **Enhanced CTR**: Better click-through rates from search results
+Structured data and a sitemap help crawlers understand the site, but they do
+not guarantee indexing, rich results, traffic, or rankings. Use Search Console
+to monitor the URLs and search performance Google actually reports.
 
 ## 🔍 Monitoring
 

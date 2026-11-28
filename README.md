@@ -3,10 +3,11 @@
 Time to totally not vibecode a website >w<
 
 A portfolio and technical blog built with React, Vite and Tailwind, deployed
-to GitHub Pages at [gmongaras.me](https://gmongaras.me). One build serves home,
-blogs, research, and projects through the URL hash. Articles are written in
-Markdown with LaTeX and can be exported as real, text-based PDFs straight from
-the browser.
+to GitHub Pages at [gmongaras.me](https://gmongaras.me). Home, blog index,
+research, projects, and reading use hash navigation; articles use canonical
+`/blog/<slug>/` URLs, while older `#blog/<slug>` links remain supported.
+Articles are written in Markdown with LaTeX and can be exported as real,
+text-based PDFs straight from the browser.
 
 ## Getting started
 
@@ -103,7 +104,7 @@ npm run add-paper -- https://arxiv.org/abs/2506.02070
    import body from './<name>.md?raw'
 
    export const post = {
-     slug: 'my-post',              // used in the URL: /#blog/my-post
+    slug: 'my-post',              // URL: /blog/my-post/; legacy #blog/my-post links work
      title: 'My Post',
      date: '2026-01-31',
      tags: ['Machine Learning'],
@@ -189,7 +190,8 @@ Standard Markdown, plus:
   articles are rewritten to fenced blocks before rendering.
 
 Level-2 and level-3 headings automatically become the table of contents, and
-each gets an anchor so `/#blog/<slug>/<heading-id>` links to a section.
+each gets an anchor so `/blog/<slug>/#<heading-id>` links to a section. Legacy
+`/#blog/<slug>/<heading-id>` links are also supported.
 
 ### Markdown preview
 

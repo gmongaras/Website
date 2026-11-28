@@ -1,27 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { posts } from '../src/blogs/index.js'
+import { launchBrowser } from './launchBrowser.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outputRoot = path.join(root, 'dist', 'blog')
 const siteUrl = 'https://gmongaras.me'
-
-const launchBrowser = async () => {
-  const attempts = [{ channel: 'chrome' }, { channel: 'msedge' }, {}]
-
-  for (const options of attempts) {
-    try {
-      return await chromium.launch({ headless: true, ...options })
-    } catch {
-      // Try the next installed browser.
-    }
-  }
-
-  throw new Error('Could not launch Chromium. Install Chrome or run: npx playwright install chromium')
-}
 
 const generatePages = async () => {
   for (const post of posts) {

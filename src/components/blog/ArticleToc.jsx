@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { buildTocTree, renderHeadingMathHtml } from '../../lib/markdown'
+import { isPlainClick } from '../../lib/dom'
 
 // How far down the viewport a heading has to be before it counts as "current".
 const activationLine = () => Math.max(96, window.innerHeight * 0.2)
@@ -8,9 +9,6 @@ const activationLine = () => Math.max(96, window.innerHeight * 0.2)
 const HeadingLabel = ({ text }) => (
   <span dangerouslySetInnerHTML={{ __html: renderHeadingMathHtml(text) }} />
 )
-
-const isPlainClick = (event) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
 const TocLink = ({ heading, postSlug, isActive, onSelect, className = '' }) => (
   <a

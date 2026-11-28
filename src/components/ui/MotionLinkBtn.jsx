@@ -1,11 +1,11 @@
 const GLOW_BG = {
   white: 'radial-gradient(120% 140% at 50% 0%, rgba(255,255,255,0.18), rgba(255,255,255,0.10) 45%, transparent 70%)',
-  accent: 'radial-gradient(120% 140% at 50% 0%, rgba(59,0,102,0.22), rgba(59,0,102,0.12) 45%, transparent 70%)',
+  accent: 'radial-gradient(120% 140% at 50% 0%, rgba(var(--accent-rgb),0.22), rgba(var(--accent-rgb),0.12) 45%, transparent 70%)',
 }
 
 const GLOW_SHADOW = {
   white: '0 0 0 1px rgba(255,255,255,0.16), 0 8px 32px rgba(255,255,255,0.28)',
-  accent: '0 0 0 1px rgba(255,255,255,0.12), 0 8px 32px rgba(59,0,102,0.35)',
+  accent: '0 0 0 1px rgba(255,255,255,0.12), 0 8px 32px rgba(var(--accent-rgb),0.35)',
 }
 
 /**

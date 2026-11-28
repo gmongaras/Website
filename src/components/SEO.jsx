@@ -1,4 +1,3 @@
-import React from 'react'
 import { Helmet } from 'react-helmet-async'
 
 const SEO = ({ 
@@ -64,7 +63,7 @@ const SEO = ({
       {/* Additional Meta Tags */}
       <meta name="robots" content="index, follow" />
       <meta name="googlebot" content="index, follow" />
-      <meta name="theme-color" content="#3B0066" />
+      <meta name="theme-color" content="#6A1B9A" />
       
       {/* Structured Data */}
       {structuredData && (

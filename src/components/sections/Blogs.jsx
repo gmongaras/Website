@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { loadPost, posts } from '../../blogs'
+import { isPlainClick } from '../../lib/dom'
 import { formatDate } from '../../lib/formatDate'
 
 const prefetch = (slug) => {
@@ -7,13 +8,7 @@ const prefetch = (slug) => {
 }
 
 const navigateToPost = (event, href) => {
-  if (
-    event.button !== 0
-    || event.metaKey
-    || event.ctrlKey
-    || event.shiftKey
-    || event.altKey
-  ) return
+  if (!isPlainClick(event)) return
 
   event.preventDefault()
   history.pushState(null, '', href)

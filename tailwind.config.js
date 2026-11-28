@@ -5,13 +5,13 @@ export default {
     extend: {
       colors: {
         bg: "#000000",
-        accent: "#3B0066",
+        accent: "rgb(var(--accent-rgb) / <alpha-value>)",
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif']
       },
       boxShadow: {
-        glow: "0 0 40px rgba(59,0,102,0.35)"
+        glow: "0 0 40px rgba(var(--accent-rgb),0.35)"
       }
     },
   },

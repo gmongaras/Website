@@ -45,11 +45,7 @@ const ReadingSection = ({ title, items, emptyMessage }) => {
   )
 }
 
-const Reading = () => (
-  <ReadingPage />
-)
-
-const ReadingPage = () => {
+const Reading = () => {
   const [activeSection, setActiveSection] = useState('books')
   const sections = [
     { id: 'books', title: 'Books', items: books, emptyMessage: 'No books added yet.' },

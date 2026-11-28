@@ -1,4 +1,4 @@
-import { Children, isValidElement, memo, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Children, isValidElement, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -9,14 +9,11 @@ import { ChevronRight, ZoomIn, ZoomOut } from 'lucide-react'
 import 'katex/dist/katex.min.css'
 import { katexMacros } from '../../katexMacros'
 import { getYoutubeVideoId, normalizeLegacyMarkdown, splitHeadingLabel } from '../../lib/markdown'
-import { revealArticleTarget } from '../../lib/dom'
+import { isPlainClick, revealArticleTarget } from '../../lib/dom'
 import { PrintModeContext } from '../PrintModeContext'
 import CodeBlock from './CodeBlock'
 import Figure from './Figure'
 import YouTubeEmbed from './YouTubeEmbed'
-
-const isPlainClick = (event) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
 const previewClosers = new Map()
 
@@ -239,17 +236,17 @@ const InlineMarkdown = ({ content }) => (
   </ReactMarkdown>
 )
 
-const Equation = ({ id, n, href, latex }) => {
+const Equation = ({ id, n, latex }) => {
   const bodyRef = useRef(null)
   const contentRef = useRef(null)
   const [fit, setFit] = useState(false)
   const [layout, setLayout] = useState({ overflows: false, scale: 1, width: 0, height: 0 })
   const printing = useContext(PrintModeContext)
-  const html = katex.renderToString(latex || '', {
+  const html = useMemo(() => katex.renderToString(latex || '', {
     displayMode: true,
     macros: { ...katexMacros },
     throwOnError: false,
-  })
+  }), [latex])
 
   useEffect(() => {
     const body = bodyRef.current
