@@ -213,6 +213,55 @@ html {
   text-decoration: underline;
 }
 
+.reference-preview {
+  position: fixed;
+  z-index: 100;
+  width: fit-content;
+  min-width: min(14rem, calc(100vw - 24px));
+  max-width: min(32rem, calc(100vw - 24px));
+  max-height: min(17rem, calc(100vh - 24px));
+  overflow: auto;
+  padding: 0.75rem 1rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 2px solid rgba(var(--accent-rgb), 0.95);
+  border-radius: 0.5rem;
+  background: rgba(15, 17, 20, 0.98);
+  color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  overscroll-behavior: contain;
+}
+
+.reference-preview-equation {
+  width: min(32rem, calc(100vw - 24px));
+}
+
+.reference-preview-label {
+  margin-bottom: 0.4rem;
+  color: color-mix(in srgb, rgb(var(--accent-rgb)) 45%, white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.reference-preview-content > .equation-body {
+  max-height: 12rem;
+  overflow-x: auto;
+  overflow-y: clip;
+  text-align: center;
+}
+
+.reference-preview-content > li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.reference-preview-content p:last-child {
+  margin-bottom: 0;
+}
+
 .equation {
   position: relative;
   display: flex;
