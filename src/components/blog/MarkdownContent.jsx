@@ -8,10 +8,14 @@ import { ChevronRight, ZoomIn, ZoomOut } from 'lucide-react'
 import 'katex/dist/katex.min.css'
 import { katexMacros } from '../../katexMacros'
 import { getYoutubeVideoId, normalizeLegacyMarkdown, splitHeadingLabel } from '../../lib/markdown'
+import { revealArticleTarget } from '../../lib/dom'
 import { PrintModeContext } from '../PrintModeContext'
 import CodeBlock from './CodeBlock'
 import Figure from './Figure'
 import YouTubeEmbed from './YouTubeEmbed'
+
+const isPlainClick = (event) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
 const HEADING_CLASSES = {
   1: 'text-3xl font-bold mt-8 mb-6 text-white',
@@ -110,9 +114,12 @@ const Equation = ({ id, n, href, latex }) => {
 
   return (
     <div id={id || undefined} className="equation pdf-block scroll-mt-24">
-      <div ref={bodyRef} className={`equation-body ${fit ? 'equation-body-fitted' : ''}`}>
+      <div
+        ref={bodyRef}
+        className={`equation-body ${layout.overflows ? 'equation-body-overflow' : ''} ${fit ? 'equation-body-fitted' : ''}`}
+      >
         <div
-          className="equation-content"
+          className={`equation-content ${layout.overflows ? 'equation-content-overflow' : ''}`}
           style={fit ? {
             width: `${layout.width * layout.scale}px`,
             height: `${layout.height * layout.scale}px`,
@@ -139,7 +146,7 @@ const Equation = ({ id, n, href, latex }) => {
             {fit ? <ZoomIn aria-hidden /> : <ZoomOut aria-hidden />}
           </button>
         ) : null}
-        {n && href ? <a href={href} className="equation-number article-ref">[{n}]</a> : null}
+        {n ? <span className="equation-number">({n})</span> : null}
       </div>
     </div>
   )
@@ -225,9 +232,20 @@ const COMPONENTS = {
   code: MarkdownCode,
   a: ({ href, children }) => {
     const internal = typeof href === 'string' && (href.startsWith('#') || href.startsWith('/'))
+    const handleReferenceClick = (event) => {
+      if (!isPlainClick(event) || !internal) return
+
+      const hashIndex = typeof href === 'string' ? href.indexOf('#') : -1
+      if (hashIndex < 0) return
+
+      event.preventDefault()
+      revealArticleTarget(href.slice(hashIndex + 1))
+    }
+
     return (
       <a
         href={href}
+        onClick={handleReferenceClick}
         className={typeof href === 'string' && (href.startsWith('/blog/') || href.startsWith('#blog/')) ? 'article-ref' : undefined}
         target={internal ? undefined : '_blank'}
         rel={internal ? undefined : 'noreferrer'}

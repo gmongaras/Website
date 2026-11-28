@@ -296,10 +296,10 @@ const replaceCommands = (text, ctx, slug) => {
 
     const label = arg.trim()
     const equation = ctx.equations.get(label)
-    if (equation) return bracketLink(equation.n, articleHref(slug, equation.id))
+    if (equation) return markdownLink(`(${equation.n})`, articleHref(slug, equation.id))
     const figure = ctx.figures.get(label)
     if (figure) return markdownLink(`Figure ${figure.n}`, articleHref(slug, figure.id))
-    if (command === 'eqref') return bracketLink('?', articleHref(slug, `equation-${htmlId(label)}`))
+    if (command === 'eqref') return markdownLink('(?)', articleHref(slug, `equation-${htmlId(label)}`))
 
     const heading = ctx.headings.get(label)
     return markdownLink(heading || label, articleHref(slug, label))

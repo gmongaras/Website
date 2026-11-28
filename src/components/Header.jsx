@@ -36,34 +36,30 @@ const NAV_LINK_CLASS = (active) =>
       : 'text-white/65 hover:bg-white/5 hover:text-white'
   }`
 
-// Follows an in-page or blog link without letting the browser jump the page.
+const pushClientRoute = (href) => {
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  if (current === href) return false
+
+  history.pushState(null, '', href)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  return true
+}
+
+// Changes the route without remounting the shared app shell and header.
 const navigateTo = (href) => {
   if (href === '/') {
-    if (window.location.pathname !== '/') {
-      window.location.assign('/')
-      return
-    }
-
-    if (window.location.hash) {
-      history.pushState(null, '', window.location.pathname + window.location.search)
-      window.dispatchEvent(new HashChangeEvent('hashchange'))
-    } else {
+    if (!pushClientRoute('/')) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
     return
   }
 
   if (href.startsWith('/blog/')) {
-    window.location.assign(href)
+    if (!pushClientRoute(href)) window.scrollTo({ top: 0, behavior: 'smooth' })
     return
   }
 
   if (!href.startsWith('#')) return
-
-  if (PAGE_HASHES.has(href) && window.location.pathname !== '/') {
-    window.location.assign(`/${href}`)
-    return
-  }
 
   if (window.location.hash === href) {
     if (href === '#contact') document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
@@ -72,13 +68,21 @@ const navigateTo = (href) => {
   }
 
   const isBlogLink = href.startsWith('#blog/')
-  const onBlogPage = window.location.hash.startsWith('#blog/')
 
-  if (isBlogLink || onBlogPage || PAGE_HASHES.has(href)) {
-    window.location.hash = href
-  } else {
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+  if (isBlogLink) {
+    const [, slug, section] = href.match(/^#blog\/([^/#]+)(?:\/([^#]+))?/) || []
+    if (slug) {
+      pushClientRoute(`/blog/${slug}/${section ? `#${section}` : ''}`)
+    }
+    return
   }
+
+  if (PAGE_HASHES.has(href)) {
+    pushClientRoute(`${window.location.pathname === '/' ? '' : '/'}${href}`)
+    return
+  }
+
+  document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
 }
 
 const closeMobileMenuAndNavigate = (event, href, onClose) => {

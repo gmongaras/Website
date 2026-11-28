@@ -154,7 +154,8 @@ html {
 
 .toc-link {
   position: relative;
-  display: block;
+  display: inline-block;
+  width: fit-content;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
@@ -213,21 +214,29 @@ html {
 }
 
 .equation {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
+  justify-content: center;
+  gap: 0;
   margin: 1.75rem 0;
 }
 
 .equation-body {
   flex: 1;
   min-width: 0;
+  max-height: none;
   overflow-x: auto;
+  overflow-y: hidden;
   text-align: center;
 }
 
 .equation-body-fitted {
   overflow: hidden;
+}
+
+.equation-body-overflow {
+  text-align: left;
 }
 
 .equation-content {
@@ -236,23 +245,36 @@ html {
   margin: 0 auto;
 }
 
+.equation-content-overflow {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .equation-content-inner {
   width: max-content;
   min-width: 100%;
 }
 
 .equation-content-inner .katex-display {
-  margin: 0;
+  margin: 0 auto;
   width: max-content;
   max-width: none;
   overflow: visible;
 }
 
+.equation-content-overflow .katex-display {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .equation-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
-  flex: none;
+  transform: translateY(-50%);
 }
 
 .equation-number {
@@ -510,6 +532,10 @@ html {
   text-decoration: underline;
 }
 
+.pdf-paper .pdf-article .article-references a {
+  margin-left: 0.25em;
+}
+
 .pdf-paper .pdf-article h1,
 .pdf-paper .pdf-article h2,
 .pdf-paper .pdf-article h3,
@@ -572,11 +598,11 @@ html {
 /* --- Math --- */
 .pdf-paper .pdf-article .katex-display {
   overflow: visible !important;
-  margin: 1rem auto;
+  margin: 1.5rem auto;
 }
 
 .pdf-paper .pdf-article .katex {
-  font-size: 1em !important;
+  font-size: 1.2em !important;
 }
 
 /* Fraction bars, radicals and overlines are borders, so they must not be

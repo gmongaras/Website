@@ -42,7 +42,7 @@ const escapeLinkText = (text) => text
   .replace(/\n/g, ' ')
 
 const needsPreview = (content) =>
-  /\\(eqref|cite|ref)\{|^:::(?:sidenote|note)(?:[ \t]|$)|^```bib\b|\\label\{|^\\(?:begin|being)\{code\}|^!\[[^\]]*\]\([^)\n]+\)\s*\{#/m.test(content)
+  /\\(eqref|cite|ref)\{|^:::(?:sidenote|note)(?:[ \t]|$)|^```bib\b|\\label\{|^\\(?:begin|being)\{code\}|^!\[[^\]]*\]\([^)\n]+\)\s*\{#|!\[[^\]]*\]\([^)\n]*\/blogs\/images\/[^)\n]+/m.test(content)
 
 const parseBib = (source) => {
   const entries = []
@@ -84,6 +84,11 @@ const labeledImage = (line) => {
   if (!match) return null
   return { alt: match[1], src: match[2], caption: match[3] || '', label: match[4] }
 }
+
+const rewritePublicImagePaths = (line) => line.replace(
+  /(!\[[^\]]*\]\()\/(blogs\/images\/[^)\s]+)/g,
+  '$1../../public/$2',
+)
 
 const readCodeEnvironment = (lines, start, language) => {
   const body = []
@@ -276,10 +281,10 @@ const replaceCommands = (text, ctx) => text.replace(commandPattern(), (match, co
 
   const label = arg.trim()
   const equation = ctx.equations.get(label)
-  if (equation) return `[[${equation.n}]](#${equation.id})`
+  if (equation) return `[(${equation.n})](#${equation.id})`
   const figure = ctx.figures.get(label)
   if (figure) return `[Figure ${figure.n}](#${figure.id})`
-  if (command === 'eqref') return `[[?]](#equation-${htmlId(label)})`
+  if (command === 'eqref') return `[(?)](#equation-${htmlId(label)})`
   const heading = ctx.headings.get(label)
   return `[${escapeLinkText(heading || label)}](#${label})`
 })
@@ -331,7 +336,7 @@ const emit = (tokens, ctx) => {
     const label = heading ? splitHeadingLabel(heading[3]) : null
     const content = heading
       ? `${heading[1]}${heading[2]}${replaceCommands(label.text, ctx)}`
-      : replaceCommands(token.value, ctx)
+      : rewritePublicImagePaths(replaceCommands(token.value, ctx))
 
     return { content, lineMap: content.split('\n').map(() => token.sourceLine) }
   })

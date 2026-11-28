@@ -335,6 +335,10 @@ export const blogImageDimensions = {
     "width": 1096,
     "height": 495
   },
+  "/blogs/images/linear_attention/lin_attn_rnn.svg": {
+    "width": 457,
+    "height": 463
+  },
   "/optimized/blogs/images/ai_girlfriend/4.gif": {
     "width": 442,
     "height": 380

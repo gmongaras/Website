@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
-import { nextPaint } from '../../lib/dom'
+import { nextPaint, revealArticleTarget } from '../../lib/dom'
 import { prepareArticleMarkdown } from '../../lib/articleSyntax'
 import { extractHeadings } from '../../lib/markdown'
 import SEO from '../SEO'
@@ -136,16 +136,7 @@ const useBrowserPrintMode = () => {
  * A single article: sticky table of contents, the rendered markdown, and a
  * button that exports the very same markup as a vector PDF.
  */
-const revealTarget = (id) => {
-  const target = document.getElementById(id)
-  if (!target) return
-  let parent = target.parentElement
-  while (parent) {
-    if (parent instanceof HTMLDetailsElement) parent.open = true
-    parent = parent.parentElement
-  }
-  target.scrollIntoView({ behavior: 'auto' })
-}
+const revealTarget = (id) => revealArticleTarget(id)
 
 const Article = ({ post, initialSection }) => {
   const articleRef = useRef(null)

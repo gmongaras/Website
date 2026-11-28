@@ -15,3 +15,21 @@ export const scrollToHash = (hash) => {
     // Not a valid selector; there is nothing on the page to scroll to.
   }
 }
+
+export const revealArticleTarget = (id) => {
+  const target = document.getElementById(id)
+  if (!target) return
+
+  let parent = target.parentElement
+  while (parent) {
+    if (parent instanceof HTMLDetailsElement) parent.open = true
+    parent = parent.parentElement
+  }
+
+  const equation = target.classList.contains('equation')
+    || target.closest('.equation')
+  target.scrollIntoView({
+    behavior: 'smooth',
+    block: equation ? 'center' : 'start',
+  })
+}

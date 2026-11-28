@@ -59,7 +59,7 @@ const uniformRadius = (style) => {
 
 // Walks a text node line by line. Each line is found by binary searching for the
 // longest prefix that still occupies a single client rect.
-const splitIntoLines = (node, isPre) => {
+const splitIntoLines = (node, isPre, preserveLeading = false, preserveTrailing = false) => {
   const text = node.nodeValue
   if (!text || !text.trim()) return []
 
@@ -98,8 +98,12 @@ const splitIntoLines = (node, isPre) => {
     if (isPre) {
       while (to > from && /[\r\n]/.test(text[to - 1])) to -= 1
     } else {
-      while (from < to && /\s/.test(text[from])) from += 1
-      while (to > from && /\s/.test(text[to - 1])) to -= 1
+      if (!(preserveLeading && start === 0)) {
+        while (from < to && /\s/.test(text[from])) from += 1
+      }
+      if (!(preserveTrailing && end === length)) {
+        while (to > from && /\s/.test(text[to - 1])) to -= 1
+      }
     }
 
     if (to > from) {
@@ -164,7 +168,9 @@ export const collectDrawOps = (root) => {
     const { ascent, descent } = fontMetrics(family, variant, sizePx)
     const underline = (style.textDecorationLine || '').includes('underline')
 
-    for (const line of splitIntoLines(node, isPre)) {
+    const preserveLeading = Boolean(node.previousSibling)
+    const preserveTrailing = Boolean(node.nextSibling)
+    for (const line of splitIntoLines(node, isPre, preserveLeading, preserveTrailing)) {
       const { rect } = line
       ops.push({
         kind: 'text',

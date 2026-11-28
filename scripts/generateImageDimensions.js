@@ -19,6 +19,19 @@ function readDimensions(filePath) {
     return { width: data.readUInt16LE(6), height: data.readUInt16LE(8) }
   }
 
+  if (data.toString('ascii', 0, 4).match(/^(<svg|<\?xm)/i)) {
+    const source = data.toString('utf8')
+    const viewBox = source.match(/viewBox=["']([\d.]+)[\s]+([\d.]+)[\s]+([\d.]+)[\s]+([\d.]+)/i)
+    if (viewBox) {
+      return { width: Math.round(Number(viewBox[3])), height: Math.round(Number(viewBox[4])) }
+    }
+    const width = source.match(/(?:^|\s)width=["']([\d.]+)(?:px)?["']/i)
+    const height = source.match(/(?:^|\s)height=["']([\d.]+)(?:px)?["']/i)
+    if (width && height) {
+      return { width: Math.round(Number(width[1])), height: Math.round(Number(height[1])) }
+    }
+  }
+
   if (data.toString('ascii', 0, 4) === 'RIFF' && data.toString('ascii', 8, 12) === 'WEBP') {
     const format = data.toString('ascii', 12, 16)
     if (format === 'VP8X') {
@@ -68,7 +81,7 @@ function visit(directory) {
       continue
     }
 
-    if (!/\.(gif|png|jpe?g|webp)$/i.test(entry.name)) continue
+    if (!/\.(gif|png|jpe?g|webp|svg)$/i.test(entry.name)) continue
 
     const relativePath = `/${path.relative(path.resolve('public'), entryPath).replaceAll('\\', '/')}`
     const { width, height } = readDimensions(entryPath)

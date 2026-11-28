@@ -60,8 +60,13 @@ const sidenote = (md) => {
       const figure = JSON.parse(token.content)
       const escape = md.utils.escapeHtml
       const caption = figure.caption ? ` ${md.renderInline(figure.caption)}` : ''
+      const previewSrc = figure.src.startsWith('/blogs/')
+        ? `../../public${figure.src}`
+        : figure.src
+      const altText = String(figure.alt || '').replace(/[\\[\]]/g, '\\$&')
+      const renderedImage = md.renderInline(`![${altText}](<${previewSrc}>)`, env)
       return `<figure id="${escape(figure.id)}" class="article-figure">`
-        + `<img src="${escape(figure.src)}" alt="${escape(figure.alt)}">`
+        + renderedImage
         + `<figcaption>Figure ${figure.n}.${caption}</figcaption></figure>\n`
     } catch {
       return renderFence

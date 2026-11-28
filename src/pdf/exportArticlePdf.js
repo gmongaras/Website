@@ -6,6 +6,7 @@
 // searchable and sharp at any zoom.
 
 import { nextPaint } from '../lib/dom.js'
+import { svg2pdf } from 'svg2pdf.js'
 import { collectDrawOps } from './drawOps.js'
 import { embedKatexFonts, toWinAnsi } from './fonts.js'
 import { collectBlocks, computePageBreaks } from './pagination.js'
@@ -13,11 +14,12 @@ import { CONTENT_PX, MARGIN, MM_PER_PX, PT_PER_PX } from './page.js'
 
 const waitForImages = (root, timeoutMs = 20000) => {
   const pending = Array.from(root.querySelectorAll('img'))
-    .filter((img) => !img.complete)
-    .map((img) => new Promise((resolve) => {
-      img.addEventListener('load', resolve, { once: true })
-      img.addEventListener('error', resolve, { once: true })
-    }))
+    .map((img) => img.complete
+      ? (img.decode ? img.decode().catch(() => {}) : Promise.resolve())
+      : new Promise((resolve) => {
+        img.addEventListener('load', resolve, { once: true })
+        img.addEventListener('error', resolve, { once: true })
+      }))
 
   if (!pending.length) return Promise.resolve()
 
@@ -39,12 +41,30 @@ const materialiseListMarkers = (root) => {
     for (const item of list.children) {
       if (item.tagName !== 'LI') continue
 
+      item.style.position = 'relative'
       const marker = document.createElement('span')
       marker.textContent = ordered ? `${index}.` : '\u2022'
-      marker.style.cssText = 'display:inline-block;width:1.5em;margin-left:-1.5em'
+      marker.style.cssText = 'position:absolute;left:-1.5em;top:0;width:1.5em'
       item.insertBefore(marker, item.firstChild)
       index += 1
     }
+  }
+}
+
+const fitDisplayEquations = (root) => {
+  const availableWidth = CONTENT_PX.width - 8
+
+  for (const display of root.querySelectorAll('.katex-display')) {
+    const math = display.querySelector('.katex')
+    if (!math) continue
+
+    const width = math.getBoundingClientRect().width
+    if (width <= availableWidth) continue
+
+    const size = parseFloat(getComputedStyle(math).fontSize)
+    if (!size) continue
+
+    math.style.setProperty('font-size', `${size * availableWidth / width}px`, 'important')
   }
 }
 
@@ -62,9 +82,12 @@ const buildOffscreenClone = (article) => {
   ].join(';')
 
   const clone = article.cloneNode(true)
-  clone.removeAttribute('id')
   clone.querySelectorAll('.no-print').forEach((node) => node.remove())
-  clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'))
+  for (const node of [clone, ...clone.querySelectorAll('[id]')]) {
+    if (!node.id) continue
+    node.dataset.pdfTargetId = node.id
+    node.removeAttribute('id')
+  }
   clone.querySelectorAll('img').forEach((img) => {
     img.loading = 'eager'
     img.style.opacity = '1'
@@ -76,6 +99,58 @@ const buildOffscreenClone = (article) => {
   return { container, clone }
 }
 
+const replaceExtensibleDelimiters = async (root) => {
+  const delimiters = [...root.querySelectorAll('.katex .delimsizing.mult svg')]
+
+  await Promise.all(delimiters.map(async (svg) => {
+    const box = svg.getBoundingClientRect()
+    if (box.width <= 0 || box.height <= 0) return
+
+    const copy = svg.cloneNode(true)
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    copy.setAttribute('width', `${Math.ceil(box.width * 4)}px`)
+    copy.setAttribute('height', `${Math.ceil(box.height * 4)}px`)
+
+    const sourceNodes = [svg, ...svg.querySelectorAll('*')]
+    const copyNodes = [copy, ...copy.querySelectorAll('*')]
+    sourceNodes.forEach((source, index) => {
+      const style = getComputedStyle(source)
+      const target = copyNodes[index]
+      if (style.fill !== 'none') target.setAttribute('fill', style.fill)
+      if (style.stroke !== 'none') target.setAttribute('stroke', style.stroke)
+      if (style.strokeWidth !== '0px') target.setAttribute('stroke-width', style.strokeWidth)
+      if (style.strokeLinecap !== 'butt') target.setAttribute('stroke-linecap', style.strokeLinecap)
+      if (style.strokeLinejoin !== 'miter') target.setAttribute('stroke-linejoin', style.strokeLinejoin)
+      if (style.fillRule !== 'nonzero') target.setAttribute('fill-rule', style.fillRule)
+      target.setAttribute('opacity', style.opacity)
+    })
+
+    const image = new Image()
+    image.alt = ''
+    image.setAttribute('aria-hidden', 'true')
+    image.dataset.pdfDelimiter = 'true'
+    image.style.cssText = [
+      'display:inline-block',
+      `width:${box.width}px`,
+      `height:${box.height}px`,
+      `vertical-align:${getComputedStyle(svg).verticalAlign}`,
+      'max-width:none',
+      'max-height:none',
+    ].join(';')
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`
+
+    try {
+      await image.decode()
+      svg.replaceWith(image)
+      const shifted = image.getBoundingClientRect()
+      image.style.position = 'relative'
+      image.style.top = `${box.top - shifted.top}px`
+    } catch {
+      // Leave the original SVG untouched if this browser cannot decode it.
+    }
+  }))
+}
+
 const imageCache = new Map()
 
 // Images are embedded as-is where possible so nothing is re-compressed.
@@ -84,9 +159,31 @@ const encodeImage = async (element) => {
   if (imageCache.has(src)) return imageCache.get(src)
 
   const encode = async () => {
+    let blob = null
     try {
       const response = await fetch(src)
-      const blob = await response.blob()
+      blob = await response.blob()
+      if (blob.type === 'image/svg+xml') {
+        const svgText = await blob.text()
+        if (/<image\b/i.test(svgText)) {
+          const fallbackSource = src.replace(/\.svg(?=([?#]|$))/i, '.png')
+          if (fallbackSource !== src) {
+            blob = await (await fetch(fallbackSource)).blob()
+          }
+        } else {
+          const document = new DOMParser().parseFromString(svgText, 'image/svg+xml')
+          const svg = document.documentElement
+          if (svg?.tagName?.toLowerCase() === 'svg') {
+            for (const image of svg.querySelectorAll('image')) {
+              const href = image.getAttribute('href')
+                || image.getAttributeNS('http://www.w3.org/1999/xlink', 'href')
+                || image.getAttribute('xlink:href')
+              if (href) image.setAttribute('href', href)
+            }
+            return { svg }
+          }
+        }
+      }
       if (blob.type === 'image/png' || blob.type === 'image/jpeg') {
         const dataUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader()
@@ -101,12 +198,13 @@ const encodeImage = async (element) => {
     }
 
     const canvas = document.createElement('canvas')
-    canvas.width = element.naturalWidth || element.width
-    canvas.height = element.naturalHeight || element.height
+    const box = element.getBoundingClientRect()
+    canvas.width = Math.max(1, Math.ceil(element.naturalWidth || box.width * 2))
+    canvas.height = Math.max(1, Math.ceil(element.naturalHeight || box.height * 2))
     if (!canvas.width || !canvas.height) return null
 
     const ctx = canvas.getContext('2d')
-    ctx.drawImage(element, 0, 0)
+    ctx.drawImage(element, 0, 0, canvas.width, canvas.height)
     return { dataUrl: canvas.toDataURL('image/png'), format: 'PNG' }
   }
 
@@ -168,6 +266,10 @@ export const exportArticlePdf = async ({ article, fileName, onProgress, returnBy
   const { container, clone } = buildOffscreenClone(article)
 
   try {
+    if (document.fonts?.ready) await document.fonts.ready
+    await nextPaint()
+    fitDisplayEquations(clone)
+    await replaceExtensibleDelimiters(clone)
     await waitForImages(clone)
     if (document.fonts?.ready) await document.fonts.ready
     await nextPaint()
@@ -180,6 +282,18 @@ export const exportArticlePdf = async ({ article, fileName, onProgress, returnBy
     const pageCount = breaks.length - 1
 
     const { ops, katexFaces } = collectDrawOps(clone)
+    const rootTop = clone.getBoundingClientRect().top
+    const destinations = new Map()
+    for (const element of clone.querySelectorAll('[data-pdf-target-id]')) {
+      destinations.set(
+        element.dataset.pdfTargetId,
+        element.getBoundingClientRect().top - rootTop,
+      )
+    }
+    const slug = new URLSearchParams(window.location.search).get('post')
+      || window.location.hash.match(/^#?blog\/([^/]+)/)?.[1]
+    const articlePath = slug ? `/blog/${slug}/` : window.location.pathname
+    const normalizePath = (path) => path.replace(/\/+$/, '') || '/'
     report(0.35)
 
     const pdf = new jsPDF({
@@ -211,7 +325,7 @@ export const exportArticlePdf = async ({ article, fileName, onProgress, returnBy
     const buckets = Array.from({ length: pageCount }, () => [])
     for (const op of ops) {
       if (op.kind !== 'rect') {
-        buckets[pageOf(op.kind === 'text' ? op.y - op.sizePx : op.y)].push(op)
+        buckets[pageOf(op.y)].push(op)
         continue
       }
 
@@ -251,11 +365,42 @@ export const exportArticlePdf = async ({ article, fileName, onProgress, returnBy
           }
         } else if (op.kind === 'image') {
           const image = images.get(op)
-          if (image) {
+          if (image?.svg) {
+            await svg2pdf(image.svg, pdf, {
+              x,
+              y,
+              width: op.w * MM_PER_PX,
+              height: op.h * MM_PER_PX,
+              loadImages: true,
+            })
+          } else if (image) {
             pdf.addImage(image.dataUrl, image.format, x, y, op.w * MM_PER_PX, op.h * MM_PER_PX, undefined, 'FAST')
           }
         } else if (op.kind === 'link') {
-          pdf.link(x, y, op.w * MM_PER_PX, op.h * MM_PER_PX, { url: op.url })
+          const linkUrl = new URL(op.url, window.location.href)
+          let targetId = linkUrl.hash.slice(1)
+          try {
+            targetId = decodeURIComponent(targetId)
+          } catch {
+            // Keep the undecoded fragment if it contains malformed escapes.
+          }
+          const sameArticle = linkUrl.origin === window.location.origin
+            && normalizePath(linkUrl.pathname) === normalizePath(articlePath)
+          const destinationY = sameArticle
+            ? destinations.get(targetId)
+            : undefined
+
+          if (destinationY !== undefined) {
+            const destinationPage = pageOf(destinationY)
+            const destinationTop = MARGIN.top
+              + (destinationY - breaks[destinationPage]) * MM_PER_PX
+            pdf.link(x, y, op.w * MM_PER_PX, op.h * MM_PER_PX, {
+              pageNumber: destinationPage + 1,
+              top: destinationTop,
+            })
+          } else {
+            pdf.link(x, y, op.w * MM_PER_PX, op.h * MM_PER_PX, { url: op.url })
+          }
         } else if (op.kind === 'text') {
           drawText(pdf, op, y, katexFonts)
         }

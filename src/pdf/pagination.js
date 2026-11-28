@@ -11,6 +11,7 @@ import { CONTENT_PX } from './page.js'
 // underneath it, so it must not be left alone at the foot of a page.
 const isHeading = (el) => /^H[1-6]$/.test(el.tagName)
   || el.classList.contains('pdf-block-header')
+  || el.tagName === 'SUMMARY'
 
 // The elements worth keeping whole. Anything else is a layout wrapper, and
 // treating a wrapper as indivisible would push all of its content onto the next
@@ -74,6 +75,11 @@ export const collectBlocks = (root, pageHeight = CONTENT_PX.height) => {
 
       if (child.tagName === 'PRE') {
         pushCodeLines(child)
+        continue
+      }
+
+      if (isHeading(child)) {
+        push(rect.top, rect.bottom, true)
         continue
       }
 
