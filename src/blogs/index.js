@@ -37,10 +37,7 @@ export const posts = [
 ]
 
 const postLoaders = {
-  moe: () => import('./on_the_importance_of_moe_router_tie_breaking.js'),
   linear_attn: () => import('./linear_attention.js'),
-  'deriving-from-scratch': () => import('./Deriving_From_Scratch.js'),
-  'deriving-mamba3': () => import('./deriving_mamba3_....js'),
   'diffusion-models': () => import('./diffusion_models.js'),
   'attn-masks': () => import('./attn_masks.js'),
   'ai-girlfriend': () => import('./ai_girlfriend.js'),
