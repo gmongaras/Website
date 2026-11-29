@@ -2,7 +2,7 @@ export const posts = [
   {
     slug: 'linear_attn',
     title: 'Linear Attention',
-    date: '2026-08-24',
+    date: '2026-11-29',
     tags: ['Linear Attention', 'Attention', 'Transformers'],
     excerpt: 'Just talking about liner attention.',
   },
