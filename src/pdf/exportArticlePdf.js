@@ -101,7 +101,7 @@ const buildOffscreenClone = (article) => {
 }
 
 const replaceExtensibleDelimiters = async (root) => {
-  const delimiters = [...root.querySelectorAll('.katex .delimsizing.mult svg')]
+  const delimiters = [...root.querySelectorAll('.katex .delimsizing.mult svg, .katex .sqrt svg')]
 
   await Promise.all(delimiters.map(async (svg) => {
     const box = svg.getBoundingClientRect()
