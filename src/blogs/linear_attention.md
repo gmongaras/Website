@@ -464,6 +464,21 @@ Additionally, one would expect a finite hidden state to be able to store less in
 
 
 
+## Fast weights
+
+One can view linear attention is a form of "fast weights" \cite{fast_weights}. "Fast weights" are a way to construct a weight matrix on the fly, during inference, whereas "slow weights" are weights we update during training and are fixed during inference.
+
+Let's looks at the linear attention equation in recurrent form again.
+
+$$
+o_t = \psi(q_t) \sum_{s=1}^t \psi(k_s)^T v_s = \psi(q_t) W_t
+$$
+
+If I replace the summation with $W_t$ we see that we have a vector, $q_t \in \mathbb{R}^{d_k}$ and a matrix $W_t \in \mathbb{R}^{d_k, d_v}$. In this form, it is pretty obvious that we are constructing a "dynamic weight matrix", $W_t$, where the weight matrix is updated each step using projections of the token encoding, $x_t$ as opposed to being updated via gradient descent.
+
+
+
+
 
 ```bib
 @aiayn Attention Is All You Need - https://arxiv.org/abs/1706.03762
@@ -479,4 +494,6 @@ Additionally, one would expect a finite hidden state to be able to store less in
 @mamba2 Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality - https://arxiv.org/abs/2405.21060
 
 @gdn Gated Delta Networks: Improving Mamba2 with Delta Rule - https://arxiv.org/abs/2412.06464
+
+@fast_weights Using Fast Weights to Deblur Old Memories - https://ni.cmu.edu/~plaut/papers/abstracts/HintonPlaut87CogSciConf.fastWeights.html
 ```
