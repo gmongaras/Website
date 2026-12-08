@@ -3,6 +3,7 @@ export const posts = [
     slug: 'linear_attn',
     title: 'Linear Attention',
     date: '2026-11-29',
+    updated: '2026-12-07',
     tags: ['Linear Attention', 'Attention', 'Transformers'],
     excerpt: 'Just talking about liner attention.',
   },
@@ -48,5 +49,6 @@ export const loadPost = async (slug) => {
   const loader = postLoaders[slug]
   if (!loader) return null
   const module = await loader()
-  return module.post
+  const metadata = posts.find((post) => post.slug === slug)
+  return metadata ? { ...module.post, ...metadata } : module.post
 }

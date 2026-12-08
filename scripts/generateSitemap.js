@@ -33,7 +33,7 @@ function generateSitemap() {
   posts.forEach(post => {
     urls.push({
       loc: `${SITE_URL}/blog/${post.slug}/`,
-      lastmod: post.date,
+      lastmod: post.updated || post.date,
       changefreq: 'monthly',
       priority: '0.8'
     })

@@ -98,26 +98,34 @@ npm run add-paper -- https://arxiv.org/abs/2506.02070
 ### Adding a blog post
 
 1. Write the article as `src/blogs/<name>.md`.
-2. Add `src/blogs/<name>.js` exporting the metadata alongside the body:
+2. Add `src/blogs/<name>.js` exporting the article body:
 
    ```js
    import body from './<name>.md?raw'
 
    export const post = {
+    body,
+  }
+  ```
+
+3. Register the post metadata in `src/blogs/index.js`:
+
+  ```js
+  {
     slug: 'my-post',              // URL: /blog/my-post/; legacy #blog/my-post links work
+    date: '2026-01-31',
+    updated: '2026-02-02',        // optional; omit when it has never been updated
      title: 'My Post',
-     date: '2026-01-31',
      tags: ['Machine Learning'],
      excerpt: 'One line for the card and meta description.',
-     body,
    }
    ```
 
    `subtitle`, `authors` and `affiliations` are optional and render in the
    article header when present.
-3. Register it in `src/blogs/index.js`. The first entry is the newest, and the
+4. The first registry entry is the newest, and the
    first three show up in the header's Blogs menu.
-4. Put images under `public/blogs/images/<name>/` and reference them as
+5. Put images under `public/blogs/images/<name>/` and reference them as
    `/blogs/images/<name>/1.webp`. Run `npm run generate-image-dimensions` so
    their size is known ahead of load and nothing shifts on the page.
 

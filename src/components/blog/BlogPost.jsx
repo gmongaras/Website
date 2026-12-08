@@ -3,6 +3,7 @@ import { Download } from 'lucide-react'
 import { nextPaint, revealArticleTarget } from '../../lib/dom'
 import { prepareArticleMarkdown } from '../../lib/articleSyntax'
 import { extractHeadings } from '../../lib/markdown'
+import { formatDate } from '../../lib/formatDate'
 import SEO from '../SEO'
 import { PrintModeContext } from '../PrintModeContext'
 import ArticleToc from './ArticleToc'
@@ -27,18 +28,12 @@ const buildStructuredData = (post) => ({
   author: { '@type': 'Person', name: 'Gabriel Mongaras', url: SITE_URL },
   publisher: { '@type': 'Person', name: 'Gabriel Mongaras' },
   datePublished: post.date,
-  dateModified: post.date,
+  dateModified: post.updated || post.date,
   url: `${SITE_URL}/blog/${post.slug}/`,
   mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${post.slug}/` },
   keywords: post.tags.join(', '),
   articleSection: 'Technology',
   wordCount: post.body.split(' ').length,
-})
-
-const formatPostDate = (date) => new Date(date).toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
 })
 
 const BlogPostNotFound = () => (
@@ -205,7 +200,8 @@ const Article = ({ post, initialSection }) => {
                   </div>
                   {subtitle ? <p className="max-w-3xl text-white/70 mb-6">{subtitle}</p> : null}
                   <div className="flex flex-wrap items-center gap-4 text-sm text-white/60 mb-6">
-                    <time>{formatPostDate(post.date)}</time>
+                    <time dateTime={post.date}>Published {formatDate(post.date)}</time>
+                    {post.updated ? <time dateTime={post.updated}>Updated {formatDate(post.updated)}</time> : null}
                     <div className="flex gap-2 flex-wrap">
                       {post.tags.map((tag) => <span key={tag} className="chip text-xs">{tag}</span>)}
                     </div>
