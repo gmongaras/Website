@@ -98,16 +98,7 @@ npm run add-paper -- https://arxiv.org/abs/2506.02070
 ### Adding a blog post
 
 1. Write the article as `src/blogs/<name>.md`.
-2. Add `src/blogs/<name>.js` exporting the article body:
-
-   ```js
-   import body from './<name>.md?raw'
-
-   export const post = {
-    body,
-  }
-  ```
-
+2. Add the article body as `src/blogs/<name>.md`.
 3. Register the post metadata in `src/blogs/index.js`:
 
   ```js

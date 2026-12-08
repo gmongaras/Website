@@ -79,17 +79,15 @@ const discoverPosts = () => {
   const listed = new Map(posts.map((post) => [post.slug, post]))
   const discovered = []
 
-  for (const match of indexSource.matchAll(/(?:['"]([^'"]+)['"]|([A-Za-z0-9_-]+)):\s*\(\)\s*=>\s*import\('\.\/([^']+)'\)/g)) {
+  for (const match of indexSource.matchAll(/(?:['"]([^'"]+)['"]|([A-Za-z0-9_-]+)):\s*\(\)\s*=>\s*import\('\.\/([^']+\.md)\?raw'\)/g)) {
     const slug = match[1] || match[2]
     const listedPost = listed.get(slug)
     if (!listedPost) continue
 
-    const jsPath = path.join(blogsDir, match[3].endsWith('.js') ? match[3] : `${match[3]}.js`)
-    const mdPath = jsPath.replace(/\.js$/, '.md')
+    const mdPath = path.join(blogsDir, match[3])
     discovered.push({
       slug,
       title: listedPost.title,
-      jsPath,
       mdPath: existsSync(mdPath) ? mdPath : null,
     })
   }
@@ -98,7 +96,7 @@ const discoverPosts = () => {
 }
 
 const postHash = (post) => {
-  const files = [post.jsPath]
+  const files = []
   if (post.mdPath) {
     files.push(post.mdPath)
     files.push(...referencedPublicFiles(readFileSync(post.mdPath, 'utf8')))
