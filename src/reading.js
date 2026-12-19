@@ -106,6 +106,11 @@ export const blogs = [
 
 export const courses = [
 	{
+		title: 'Stanford EE263 - Introduction to Linear Dynamical Systems',
+		note: 'Stanford Engineering Everywhere · Fall 2006',
+		href: 'https://see.stanford.edu/Course/EE263/63',
+	},
+	{
 		title: '8.02: Physics II: Electricity and Magnetism',
 		note: 'MIT OpenCourseWare · Spring 2019',
 		href: 'https://ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2019/',

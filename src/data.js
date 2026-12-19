@@ -2,8 +2,8 @@
 export const profile = {
   name: "Gabriel Mongaras",
   tagline: "AI Engineer • Researcher • Builder",
-  summary: "MTS at Magic training AGI and researcher focused on diffusion models, and efficient attention mechanisms. Experience at Magic, Etched, Google, Amazon, and Meta. Passionate about building, researching, and scaling AI systems.",
-  location: "San Francisco, CA",
+  summary: "PhD student at SMU focused on efficient attention mechanisms and transformer architecture improvements. Experience at Magic, Etched, Google, Amazon, and Meta. Passionate about building, researching, and scaling AI systems.",
+  location: "Dallas, TX",
   email: "gabriel@mongaras.com",
   emailAlt: "gmongaras@smu.edu",
   phone: "512-659-5405",
@@ -17,6 +17,12 @@ export const profile = {
 }
 
 export const education = [
+  {
+    school: "Southern Methodist University — Lyle School of Engineering",
+    program: "PhD Computer Science",
+    location: "Dallas, TX",
+    date: "Started Spring 2027 • current student",
+  },
   {
     school: "Southern Methodist University — Lyle School of Engineering",
     program: "M.S. Computer Science",
@@ -55,11 +61,12 @@ export const experience = [
     company: "Magic",
     title: "MTS",
     location: "San Francisco, CA",
-    date: "Jan 2026 — Present",
+    date: "Jan 2026 — Dec 2026",
     bullets: [
-      "Building, improving, and researching large-scale ML models.",
-      "Built several tests and developed CI to ensure our models are working well and correctly",
-      "Working on large scale RL"
+      "Optimized LLM inference and RL serving through methods such as shared prompt computation, faster sampling and reduced memory and communication overhead.",
+      "Developed, optimized, and researched novel long context transformer architectures.",
+      "Built a high performance Rust GCS download engine for RL workloads, up to 50x faster than the standard GCS client.",
+      "Accelerated critical training bottlenecks in large scale RL workloads.",
     ]
   },
   {
