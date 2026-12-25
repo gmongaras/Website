@@ -127,6 +127,10 @@ export const blogImageDimensions = {
     "width": 1100,
     "height": 449
   },
+  "/blogs/images/chunkwise_parallel/chunkwise_linear_diag.png": {
+    "width": 11136,
+    "height": 11136
+  },
   "/blogs/images/community_detection_nns/10.webp": {
     "width": 1100,
     "height": 272
