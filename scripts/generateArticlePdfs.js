@@ -42,6 +42,8 @@ const pipelineHash = () => {
     'src/components/blog',
     'src/components/ui/LazyImage.jsx',
     'src/components/PrintModeContext.js',
+    'src/katexMacros.js',
+    'src/lib/articleSyntax.js',
     'src/lib/markdown.js',
     'src/lib/dom.js',
     'src/index.css',

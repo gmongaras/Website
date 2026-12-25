@@ -161,6 +161,7 @@ export const collectDrawOps = (root) => {
     const variant = variantOf(style.fontWeight, style.fontStyle)
     const sizePx = parseFloat(style.fontSize)
     const color = parseColor(style.color) || { r: 0, g: 0, b: 0, a: 1 }
+    if (color.a <= 0.01) return
     const isPre = (style.whiteSpace || '').startsWith('pre')
     const katex = isKatexFamily(family)
     if (katex) katexFaces.add(`${family}|${variant}`)
@@ -191,6 +192,8 @@ export const collectDrawOps = (root) => {
   }
 
   const visitElement = (el) => {
+    const inlineColor = el.style.color
+    if (inlineColor === 'transparent' || (inlineColor && parseColor(inlineColor)?.a <= 0.01)) return
     const style = getComputedStyle(el)
     if (style.display === 'none' || style.visibility === 'hidden') return
     if (parseFloat(style.opacity) === 0) return

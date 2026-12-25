@@ -201,7 +201,8 @@ html {
   margin: 1.75rem auto;
   max-width: 100%;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: clip;
+  padding-block: 0.5em;
 }
 
 .article-ref {
@@ -277,7 +278,6 @@ html {
   overflow-x: auto;
   overflow-y: clip;
   text-align: center;
-  overscroll-behavior-y: contain;
 }
 
 .equation-body-fitted {
@@ -308,23 +308,7 @@ html {
   margin: 0 auto;
   width: max-content;
   max-width: none;
-  overflow-x: visible;
-  overflow-y: clip;
-}
-
-.equation-with-shapes,
-.equation-with-shapes .equation-body,
-.equation-with-shapes .katex-display {
-  overflow-y: clip;
-}
-
-.equation-with-shapes .equation-body {
-  overscroll-behavior-y: auto;
-}
-
-.equation-with-shapes .katex-display {
-  overflow-x: visible;
-  height: fit-content;
+  overflow: visible;
 }
 
 .equation-content-overflow .katex-display {
