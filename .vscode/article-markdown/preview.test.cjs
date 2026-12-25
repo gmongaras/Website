@@ -89,6 +89,63 @@ test('renders bbm vector one as the distinct double-struck digit', async () => {
   }
 })
 
+test('shaped equations do not scroll vertically in the preview', { timeout: 15000 }, async (context) => {
+  const { launchBrowser } = await import('../../scripts/launchBrowser.js')
+  const { macrosForShapes } = await import('../../src/katexMacros.js')
+  const katex = require('katex')
+  const fs = require('node:fs')
+  let browser
+  try {
+    browser = await launchBrowser()
+  } catch {
+    context.skip('Chromium is unavailable')
+    return
+  }
+
+  try {
+    const expressions = [
+      String.raw`\shape{H_t}{d_k,d_v}=\shape{H_{t-1}}{d_k,d_v}+\shape{k_t^T}{d_k,1}\shape{v_t}{1,d_v}`,
+      String.raw`\shape{O_{t:t+B}}{B,d_v}=\shape{Q_{t:t+B}}{B,d_k}\shape{H_t}{d_k,d_v}+[\shape{Q_{t:t+B}}{B,d_k}\shape{K_{t:t+B}^T}{d_k,B}]\shape{V_{t:t+B}}{B,d_v}`,
+    ]
+    const math = expressions.map((expression) => katex.renderToString(expression, {
+      displayMode: true,
+      throwOnError: true,
+      macros: macrosForShapes(true),
+    })).join('')
+    const katexCss = fs.readFileSync(path.join(__dirname, '..', '..', 'node_modules', 'katex', 'dist', 'katex.min.css'), 'utf8')
+    const previewCss = fs.readFileSync(path.join(__dirname, 'preview.css'), 'utf8')
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
+    await page.setContent(`<style>${katexCss}\n${previewCss}</style>${math}`)
+    await page.addScriptTag({ path: path.join(__dirname, 'preview.js') })
+    await page.locator('.article-shapes-equation').first().waitFor()
+
+    const results = await page.locator('.katex-display > .katex').evaluateAll((elements) => elements.map((element) => {
+      const bounds = element.getBoundingClientRect()
+      const labels = [...element.querySelectorAll('.katex-html [style*="color:royalblue"] .mopen')]
+      element.scrollTop = 100
+      return {
+        clientHeight: element.clientHeight,
+        scrollHeight: element.scrollHeight,
+        scrollTop: element.scrollTop,
+        horizontalOverflow: element.scrollWidth > element.clientWidth,
+        labelsVisible: labels.length > 0 && labels.every((label) => {
+          const labelBounds = label.getBoundingClientRect()
+          return labelBounds.top >= bounds.top - 0.1 && labelBounds.bottom <= bounds.bottom + 0.1
+        }),
+      }
+    }))
+    assert.equal(results.length, expressions.length)
+    for (const result of results) {
+      assert.equal(result.scrollTop, 0)
+      assert.ok(result.scrollHeight <= result.clientHeight + 1)
+      assert.ok(result.labelsVisible)
+    }
+    assert.ok(results.some((result) => result.horizontalOverflow))
+  } finally {
+    await browser.close()
+  }
+})
+
 test('code blocks remain responsive and collapsed across preview updates', { timeout: 15000 }, async (context) => {
   const { launchBrowser } = await import('../../scripts/launchBrowser.js')
   let browser

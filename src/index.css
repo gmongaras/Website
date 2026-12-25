@@ -315,7 +315,10 @@ html {
 .equation-with-shapes,
 .equation-with-shapes .equation-body,
 .equation-with-shapes .katex-display {
-  overflow-y: hidden;
+  overflow-y: clip;
+}
+
+.equation-with-shapes .equation-body {
   overscroll-behavior-y: auto;
 }
 

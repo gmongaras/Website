@@ -1,5 +1,12 @@
 export const posts = [
   {
+    slug: 'chunkwise_parallel',
+    title: 'Chunkwise Parallel Linear Attention Algorithm',
+    date: '2026-12-24',
+    tags: ['Linear Attention', 'Attention', 'Transformers'],
+    excerpt: "Explaining the chunkwise parallel linear attention algorithm.",
+  },
+  {
     slug: 'linear_attn',
     title: 'Linear Attention',
     date: '2026-11-29',
@@ -38,6 +45,7 @@ export const posts = [
 ]
 
 const postLoaders = {
+  chunkwise_parallel: () => import('./chunkwise_parallel.md?raw'),
   linear_attn: () => import('./linear_attention.md?raw'),
   'diffusion-models': () => import('./diffusion_models.md?raw'),
   'attn-masks': () => import('./attn_masks.md?raw'),
