@@ -129,7 +129,10 @@ Standard Markdown, plus:
 - **Maths** — `$inline$` and `$$display$$`, rendered by KaTeX. Shared commands
   live in `src/katexMacros.js`. `\bigo` is `\mathcal{O}`. A new command there
   also has to be copied into `markdown.math.macros` in `.vscode/settings.json`,
-  which is what the editor preview reads.
+  which is what the editor preview reads. Use `\shape{C}{n, m}` to show a blue
+  `(n, m)` above an expression; both arguments support math syntax. Use the
+  Shapes control to toggle annotations throughout an article, or the control
+  beside an equation to toggle that equation alone.
 - **Citations** — `\cite{vaswani2017}` renders as a clickable `[1]`.
   `\cite{vaswani2017, bahdanau2014}` renders as `[1], [2]`. Numbers follow the
   order of first use. The entries sit in a `bib` fence; the site prints them
@@ -185,6 +188,15 @@ Standard Markdown, plus:
   Omit `[python]` for plain text.
 - **YouTube** — a fenced block with the `youtube` language and a URL or bare
   video id as its only line.
+- **Video files** — use a `video` fence with a public path or HTTP(S) URL. The
+  player uses native controls; PDF output includes a link instead.
+
+  ````markdown
+  ```video
+  /blogs/images/chunkwise_parallel/chunkwise_parallel_anim.mp4
+  ```
+  ````
+
 - Legacy `{{code(lang)}}…{{code}}` and `{{youtube(url)}}` blocks from older
   articles are rewritten to fenced blocks before rendering.
 
@@ -208,6 +220,13 @@ In Cursor, the same file is installed with `cursor --install-extension` and
 that path. From the Extensions view, the `...` menu → **Install from VSIX...**
 selects the same file. Reload the window after installing, then open the
 preview again.
+
+After changing the shared KaTeX macros or the preview controls, rebuild the
+preview script before packaging the extension:
+
+```powershell
+node .\node_modules\esbuild\bin\esbuild .vscode/article-markdown/preview-entry.js --bundle --platform=browser --minify --outfile=.vscode/article-markdown/preview.js
+```
 
 ## PDF export
 

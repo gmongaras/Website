@@ -11,8 +11,15 @@
 
 const definitions = {
   bigo: '\\mathcal{O}',
+  mathbbm: '\\def\\bbmDiscard##1{\\mathord{\\vphantom{1}\\char"1D7D9\\relax}}\\bbmDiscard{#1}',
+  shape: '\\overset{\\scriptscriptstyle\\color{royalblue}{\\vphantom{d_k}(#2)}}{\\vphantom{H^{T}}#1}',
 }
 
 export const katexMacros = Object.fromEntries(
   Object.entries(definitions).map(([name, replacement]) => [`\\${name}`, replacement]),
 )
+
+export const macrosForShapes = (visible) => ({
+  ...katexMacros,
+  ...(visible ? {} : { '\\shape': '\\def\\shapeDiscard##1{}\\shapeDiscard{#2}#1' }),
+})

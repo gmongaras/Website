@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 
 const CheckIcon = () => (
   <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -42,6 +43,7 @@ const normalizeLanguage = (language) => {
 
 const CodeBlock = ({ code, language = 'text' }) => {
   const [copied, setCopied] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const resetTimer = useRef(null)
 
   useEffect(() => () => clearTimeout(resetTimer.current), [])
@@ -83,18 +85,31 @@ const CodeBlock = ({ code, language = 'text' }) => {
       <div className={`pdf-block-surface code-block code-block-${normalizedLanguage} bg-gray-900 rounded-lg overflow-hidden border border-gray-700 relative group min-w-0`}>
         <div className="pdf-block-header code-block-header flex items-center justify-between px-4 py-2 text-sm text-gray-300 border-b border-gray-700">
           <span className="code-block-language"><span className="code-block-dot" />{languageLabel}</span>
-          <button
-            type="button"
-            onClick={copy}
-            className="no-print flex items-center gap-1 text-xs text-gray-400 hover:text-white px-2 py-1 rounded hover:bg-gray-700"
-            title="Copy code"
-            aria-label={copied ? 'Code copied' : 'Copy code'}
-            aria-live="polite"
-          >
-            {copied ? <><CheckIcon /> Copied!</> : <><ClipboardIcon /> Copy</>}
-          </button>
+          <div className="no-print flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setCollapsed((current) => !current)}
+              className="flex items-center gap-1 text-xs text-gray-400 hover:text-white px-2 py-1 rounded hover:bg-gray-700"
+              title={collapsed ? 'Expand code' : 'Collapse code'}
+              aria-label={collapsed ? 'Expand code' : 'Collapse code'}
+              aria-expanded={!collapsed}
+            >
+              {collapsed ? <ChevronRight className="w-3 h-3" aria-hidden /> : <ChevronDown className="w-3 h-3" aria-hidden />}
+              {collapsed ? 'Expand' : 'Collapse'}
+            </button>
+            <button
+              type="button"
+              onClick={copy}
+              className="flex items-center gap-1 text-xs text-gray-400 hover:text-white px-2 py-1 rounded hover:bg-gray-700"
+              title="Copy code"
+              aria-label={copied ? 'Code copied' : 'Copy code'}
+              aria-live="polite"
+            >
+              {copied ? <><CheckIcon /> Copied!</> : <><ClipboardIcon /> Copy</>}
+            </button>
+          </div>
         </div>
-        <pre className="p-4 overflow-x-auto">
+        <pre className={`p-4 overflow-x-auto ${collapsed ? 'hidden' : ''}`}>
           <code className={`language-${normalizedLanguage} text-sm text-gray-100 whitespace-pre`}>
             {displayCode}
           </code>

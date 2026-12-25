@@ -301,7 +301,7 @@ const emit = (tokens, ctx) => {
 
     if (token.type === 'code') {
       const content = fenceWrap(token.language, token.code)
-      return { content, lineMap: content.split('\n').map(() => token.sourceLine) }
+      return { content, lineMap: content.split('\n').map((_, index) => token.sourceLine + index) }
     }
 
     if (token.type === 'figure') {

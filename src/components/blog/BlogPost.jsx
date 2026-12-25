@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Download } from 'lucide-react'
+import { Download, Shapes } from 'lucide-react'
 import { nextPaint, revealArticleTarget } from '../../lib/dom'
 import { prepareArticleMarkdown } from '../../lib/articleSyntax'
 import { extractHeadings } from '../../lib/markdown'
 import { formatDate } from '../../lib/formatDate'
 import SEO from '../SEO'
 import { PrintModeContext } from '../PrintModeContext'
+import { ShapeVisibilityContext } from '../ShapeVisibilityContext'
 import ArticleToc from './ArticleToc'
 import MarkdownContent from './MarkdownContent'
 
@@ -133,6 +134,7 @@ const useBrowserPrintMode = () => {
  */
 const Article = ({ post, initialSection }) => {
   const articleRef = useRef(null)
+  const [shapes, setShapes] = useState({ visible: true, revision: 0 })
   const isPrinting = useBrowserPrintMode()
   const compilingPdf = useCompilePdf(articleRef, post)
 
@@ -164,6 +166,7 @@ const Article = ({ post, initialSection }) => {
 
   return (
     <PrintModeContext.Provider value={isPrinting || compilingPdf}>
+      <ShapeVisibilityContext.Provider value={shapes}>
       <div>
         <SEO
           title={post.title}
@@ -186,7 +189,7 @@ const Article = ({ post, initialSection }) => {
               <article ref={articleRef} className="pdf-article prose prose-invert max-w-5xl mx-auto min-w-0">
                 <header className="mb-10">
                   <h1 className="text-3xl sm:text-4xl font-bold mb-4">{post.title}</h1>
-                  <div className="no-print mb-6">
+                  <div className="no-print mb-6 flex flex-wrap items-center gap-2">
                     <a
                       href={`/blogs/pdfs/${post.slug}.pdf`}
                       target="_blank"
@@ -197,6 +200,18 @@ const Article = ({ post, initialSection }) => {
                       <Download className="w-4 h-4" />
                       PDF
                     </a>
+                    {post.body.includes('\\shape') ? (
+                      <button
+                        type="button"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-white/5 transition hover:bg-white/10"
+                        onClick={() => setShapes((current) => ({ visible: !current.visible, revision: current.revision + 1 }))}
+                        aria-label={shapes.visible ? 'Hide shapes throughout article' : 'Show shapes throughout article'}
+                        aria-pressed={shapes.visible}
+                        title={shapes.visible ? 'Hide shapes throughout article' : 'Show shapes throughout article'}
+                      >
+                        <Shapes className={`w-4 h-4 ${shapes.visible ? '' : 'opacity-50'}`} aria-hidden />
+                      </button>
+                    ) : null}
                   </div>
                   {subtitle ? <p className="max-w-3xl text-white/70 mb-6">{subtitle}</p> : null}
                   <div className="flex flex-wrap items-center gap-4 text-sm text-white/60 mb-6">
@@ -226,6 +241,7 @@ const Article = ({ post, initialSection }) => {
           </div>
         </div>
       </div>
+      </ShapeVisibilityContext.Provider>
     </PrintModeContext.Provider>
   )
 }

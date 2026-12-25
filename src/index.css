@@ -275,8 +275,9 @@ html {
   min-width: 0;
   max-height: none;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: clip;
   text-align: center;
+  overscroll-behavior-y: contain;
 }
 
 .equation-body-fitted {
@@ -307,7 +308,20 @@ html {
   margin: 0 auto;
   width: max-content;
   max-width: none;
-  overflow: visible;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.equation-with-shapes,
+.equation-with-shapes .equation-body,
+.equation-with-shapes .katex-display {
+  overflow-y: hidden;
+  overscroll-behavior-y: auto;
+}
+
+.equation-with-shapes .katex-display {
+  overflow-x: visible;
+  height: fit-content;
 }
 
 .equation-content-overflow .katex-display {
@@ -323,6 +337,14 @@ html {
   align-items: center;
   gap: 0.5rem;
   transform: translateY(-50%);
+}
+
+.equation-with-shapes .equation-actions {
+  position: static;
+  align-self: center;
+  flex: none;
+  margin-left: 0.5rem;
+  transform: none;
 }
 
 .equation-number {

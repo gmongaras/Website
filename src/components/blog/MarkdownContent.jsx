@@ -5,12 +5,13 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import katex from 'katex'
-import { ChevronRight, ZoomIn, ZoomOut } from 'lucide-react'
+import { ChevronRight, Shapes, ZoomIn, ZoomOut } from 'lucide-react'
 import 'katex/dist/katex.min.css'
-import { katexMacros } from '../../katexMacros'
+import { macrosForShapes } from '../../katexMacros'
 import { getYoutubeVideoId, normalizeLegacyMarkdown, splitHeadingLabel } from '../../lib/markdown'
 import { isPlainClick, revealArticleTarget } from '../../lib/dom'
 import { PrintModeContext } from '../PrintModeContext'
+import { ShapeVisibilityContext } from '../ShapeVisibilityContext'
 import CodeBlock from './CodeBlock'
 import Figure from './Figure'
 import YouTubeEmbed from './YouTubeEmbed'
@@ -226,27 +227,34 @@ const MarkdownLink = ({ href, children }) => {
   )
 }
 
-const InlineMarkdown = ({ content }) => (
-  <ReactMarkdown
-    remarkPlugins={REMARK_PLUGINS}
-    rehypePlugins={[[rehypeKatex, { macros: { ...katexMacros } }]]}
-    components={{ p: ({ children }) => <>{children}</> }}
-  >
-    {content}
-  </ReactMarkdown>
-)
+const InlineMarkdown = ({ content }) => {
+  const { visible } = useContext(ShapeVisibilityContext)
+  return (
+    <ReactMarkdown
+      remarkPlugins={REMARK_PLUGINS}
+      rehypePlugins={[[rehypeKatex, { macros: macrosForShapes(visible) }]]}
+      components={{ p: ({ children }) => <>{children}</> }}
+    >
+      {content}
+    </ReactMarkdown>
+  )
+}
 
 const Equation = ({ id, n, latex }) => {
   const bodyRef = useRef(null)
   const contentRef = useRef(null)
   const [fit, setFit] = useState(false)
   const [layout, setLayout] = useState({ overflows: false, scale: 1, width: 0, height: 0 })
+  const shapes = useContext(ShapeVisibilityContext)
+  const [localShapes, setLocalShapes] = useState(null)
+  const showShapes = localShapes?.revision === shapes.revision ? localShapes.visible : shapes.visible
+  const hasShapes = /\\shape\s*\{/.test(latex || '')
   const printing = useContext(PrintModeContext)
   const html = useMemo(() => katex.renderToString(latex || '', {
     displayMode: true,
-    macros: { ...katexMacros },
+    macros: macrosForShapes(showShapes),
     throwOnError: false,
-  }), [latex])
+  }), [latex, showShapes])
 
   useEffect(() => {
     const body = bodyRef.current
@@ -276,10 +284,10 @@ const Equation = ({ id, n, latex }) => {
     observer.observe(body)
     observer.observe(content)
     return () => observer.disconnect()
-  }, [latex])
+  }, [latex, showShapes])
 
   return (
-    <div id={id || undefined} className="equation pdf-block scroll-mt-24">
+    <div id={id || undefined} className={`equation pdf-block scroll-mt-24 ${hasShapes && !printing ? 'equation-with-shapes' : ''}`}>
       <div
         ref={bodyRef}
         className={`equation-body ${layout.overflows ? 'equation-body-overflow' : ''} ${fit ? 'equation-body-fitted' : ''}`}
@@ -300,6 +308,18 @@ const Equation = ({ id, n, latex }) => {
         </div>
       </div>
       <div className="equation-actions">
+        {hasShapes && !printing ? (
+          <button
+            type="button"
+            className="no-print equation-fit-button"
+            onClick={() => setLocalShapes({ revision: shapes.revision, visible: !showShapes })}
+            aria-label={showShapes ? 'Hide shapes in this equation' : 'Show shapes in this equation'}
+            title={showShapes ? 'Hide shapes in this equation' : 'Show shapes in this equation'}
+            aria-pressed={showShapes}
+          >
+            <Shapes className={showShapes ? undefined : 'opacity-50'} aria-hidden />
+          </button>
+        ) : null}
         {layout.overflows && !printing ? (
           <button
             type="button"
@@ -373,6 +393,19 @@ const MarkdownCode = ({ className, children, inline }) => {
     return videoId ? <YouTubeEmbed videoId={videoId} /> : <code>{children}</code>
   }
 
+  if (language === 'video') {
+    const src = code.trim()
+    if (!/^(?:\/(?!\/)|https?:\/\/)[^\s<>"'\\]+$/i.test(src)) return <code>{children}</code>
+    return (
+      <div className="pdf-block my-6 min-w-0 max-w-full">
+        <video className="no-print block h-auto max-w-full" src={src} controls preload="metadata" playsInline aria-label="Embedded video">
+          <a href={src}>Watch video</a>
+        </video>
+        <p className="print-only text-sm">Video: <a href={src}>{src}</a></p>
+      </div>
+    )
+  }
+
   return <CodeBlock code={code} language={language} />
 }
 
@@ -401,17 +434,20 @@ const COMPONENTS = {
 
 const REMARK_PLUGINS = [remarkGfm, remarkMath]
 
-const MarkdownContent = memo(({ content, compact = false }) => (
-  <div className={compact ? 'article-markdown-compact text-white/90' : 'blog-markdown text-white/90'}>
-    <ReactMarkdown
-      remarkPlugins={REMARK_PLUGINS}
-      rehypePlugins={[[rehypeKatex, { macros: { ...katexMacros } }]]}
-      components={COMPONENTS}
-    >
-      {normalizeLegacyMarkdown(content)}
-    </ReactMarkdown>
-  </div>
-))
+const MarkdownContent = memo(({ content, compact = false }) => {
+  const { visible } = useContext(ShapeVisibilityContext)
+  return (
+    <div className={compact ? 'article-markdown-compact text-white/90' : 'blog-markdown text-white/90'}>
+      <ReactMarkdown
+        remarkPlugins={REMARK_PLUGINS}
+        rehypePlugins={[[rehypeKatex, { macros: macrosForShapes(visible) }]]}
+        components={COMPONENTS}
+      >
+        {normalizeLegacyMarkdown(content)}
+      </ReactMarkdown>
+    </div>
+  )
+})
 
 MarkdownContent.displayName = 'MarkdownContent'
 

@@ -24,7 +24,6 @@ const sidenote = (md) => {
     open.block = true
     open.info = (match[2] || '').trim() || 'Side note'
     open.map = [startLine, next]
-    open.attrJoin('class', 'article-note')
 
     const parent = state.parentType
     const lineMax = state.lineMax
@@ -43,13 +42,34 @@ const sidenote = (md) => {
   })
 
   md.renderer.rules.sidenote_open = (tokens, idx) =>
-    `<details${md.renderer.renderAttrs(tokens[idx])}><summary>${md.renderInline(tokens[idx].info)}</summary>\n`
+    `<details class="article-note"><summary${md.renderer.renderAttrs(tokens[idx])}>${md.renderInline(tokens[idx].info)}</summary>\n`
   md.renderer.rules.sidenote_close = (tokens, idx) =>
     `</details>\n<div${md.renderer.renderAttrs(tokens[idx])}>&#8203;</div>\n`
 
   const renderFence = md.renderer.rules.fence
   md.renderer.rules.fence = (tokens, idx, options, env, self) => {
     const token = tokens[idx]
+    if (token.info.trim() === 'video') {
+      const src = token.content.trim()
+      if (/^(?:\/(?!\/)|https?:\/\/)[^\s<>"'\\]+$/i.test(src)) {
+        const previewSrc = src.startsWith('/') ? `../../public${src}` : src
+        const renderedImage = md.renderInline(`![](<${previewSrc}>)`, env)
+        const resolvedSrc = renderedImage.match(/<img\b[^>]*\bsrc="([^"]*)"/)?.[1]
+        if (resolvedSrc) {
+          return `<video class="article-video" src="${resolvedSrc}" controls preload="metadata" playsinline aria-label="Embedded video"></video>\n`
+        }
+      }
+    }
+    const info = token.info.trim()
+    if (info !== 'article-figure' && info !== 'video' && info !== 'equation') {
+      const language = info.split(/\s+/)[0] || 'text'
+      const label = md.utils.escapeHtml(language === 'text' ? 'Text' : language.toUpperCase())
+      const renderedCode = renderFence
+        ? renderFence(tokens, idx, options, env, self)
+        : self.renderToken(tokens, idx, options)
+      return `<div class="article-code-block" data-code-index="${token.meta.articleCodeIndex}"><div class="article-code-header"><span class="article-code-language">${label}</span><button type="button" class="article-code-toggle" aria-expanded="true" aria-label="Collapse code"><span aria-hidden="true">▼</span><span class="article-code-toggle-label">Collapse</span></button></div>${renderedCode}</div>`
+    }
+
     if (token.info.trim() !== 'article-figure') {
       return renderFence
         ? renderFence(tokens, idx, options, env, self)
@@ -88,7 +108,12 @@ function activate() {
         next.articlePreview = true
         const tokens = parse(prepared.content, next)
 
+        let codeBlockIndex = 0
         for (const token of tokens) {
+          const info = token.info?.trim()
+          if (token.type === 'fence' && info !== 'article-figure' && info !== 'video' && info !== 'equation') {
+            token.meta = { ...token.meta, articleCodeIndex: codeBlockIndex++ }
+          }
           if (!token.map) continue
 
           const [start, end] = token.map

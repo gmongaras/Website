@@ -35,6 +35,110 @@ img[src*=".svg" i] {
   font-style: italic;
 }
 
+.article-video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem 0;
+}
+
+.article-shapes-global,
+.article-shapes-equation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.45));
+  border-radius: 4px;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  font: inherit;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+
+.article-shapes-global svg,
+.article-shapes-equation svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.article-shapes-global[aria-pressed="false"] svg,
+.article-shapes-equation[aria-pressed="false"] svg {
+  opacity: 0.5;
+}
+
+.article-shapes-global:hover,
+.article-shapes-equation:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.article-shapes-global {
+  margin-bottom: 0.5rem;
+}
+
+.katex-display:has(.article-shapes-equation) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.katex-display:has(.article-shapes-equation) > .katex {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.article-code-block {
+  margin: 1.5rem 0;
+  overflow: hidden;
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+  border-radius: 6px;
+}
+
+.article-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.65rem;
+  background: var(--vscode-textBlockQuote-background);
+  border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+}
+
+.article-code-language {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.article-code-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.4rem;
+}
+
+.article-code-toggle:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.article-code-block.collapsed .article-code-header {
+  border-bottom: 0;
+}
+
+.article-code-block.collapsed pre {
+  display: none;
+}
+
 pre:has(code.language-python),
 pre:has(code.language-py) {
   border-left: 3px solid #3b82f6;
