@@ -375,7 +375,7 @@ The output update rule follows similar logic.
 
 Adding the two terms in $\bigo(B d_v)$. The resulting complexity is thus $\bigo(B d_k d_v + B^2 (d_k + d_v))$ for one block. Over the entire sequence, the output rule complexity is $\bigo(N d_k d_v + NB (d_k + d_v))$
 
-Adding the two sides together, we get a final complexity of $\bigo(N d_k d_v + NB (d_k + d_v)) \approx \bigo(Nd^2 + NBd)$. Thus the complexity of this algorithm is linear in the sequence length and quadratic in the dimension, which matches the big O complexity of bidirectional linear attention.
+Adding the two sides together, we get a final complexity of $\bigo(N d_k d_v + NB (d_k + d_v)) \approx \bigo(Nd^2 + NBd)$. Thus the complexity of this algorithm is linear in the sequence length and quadratic in the dimension, which is similar to the big O complexity of bidirectional linear attention.
 
 
 ## Triton implementation
@@ -488,18 +488,6 @@ def _attn_fwd(
         dtype,
         BLOCK_SIZE,
     )
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -902,7 +890,7 @@ if __name__ == "__main__":
 ```
 
 
-## What about Denominator?
+## What about the Denominator?
 
 I removed the denominator for simplicity. If we add it back, we basically have to keep an extra hidden state of size $(d_k)$. Below are the update rule equations and output rule if we add the denominator.
 
